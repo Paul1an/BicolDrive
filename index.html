@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BicolDrive — Vehicle Rental</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">
+        <span class="brand-badge">🚗</span>
+        <span>BicolDrive</span>
+      </a>
+      <div class="nav-actions">
+        <button class="btn-ghost" id="openBookingsBtn" type="button">
+          My Bookings <span class="pill-count" id="bookingCount">0</span>
+        </button>
+        <button class="btn-ghost" id="themeToggle" type="button" aria-label="Toggle theme">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <span class="eyebrow">Camarines Sur &amp; Bicol Fleet</span>
+        <h1>Rent a reliable ride in minutes.</h1>
+        <p>Browse city sedans, family SUVs, passenger vans, motorcycles, and EVs with transparent daily rates, instant cost calculation, and local pickup hubs.</p>
+      </div>
+      <div class="stats-card">
+        <div>
+          <div class="stat-num" id="statTotal">8</div>
+          <div class="stat-label">Total Vehicles</div>
+        </div>
+        <div>
+          <div class="stat-num" id="statAvailable">8</div>
+          <div class="stat-label">Ready Today</div>
+        </div>
+        <div>
+          <div class="stat-num">5</div>
+          <div class="stat-label">Pickup Hubs</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="controls" aria-label="Filter vehicles">
+      <div class="controls-top">
+        <div class="chips" id="categoryChips">
+          <button class="chip active" data-cat="All">All Vehicles</button>
+          <button class="chip" data-cat="Sedan">Sedan</button>
+          <button class="chip" data-cat="SUV">SUV</button>
+          <button class="chip" data-cat="Van">Van</button>
+          <button class="chip" data-cat="Motorcycle">Motorcycle</button>
+          <button class="chip" data-cat="Electric">Electric</button>
+        </div>
+        <div class="controls-right">
+          <input class="input" id="searchInput" type="search" placeholder="Search model or fuel..." />
+          <select class="select" id="sortSelect" aria-label="Sort vehicles">
+            <option value="featured">Sort: Featured</option>
+            <option value="price-asc">Rate: Low to High</option>
+            <option value="price-desc">Rate: High to Low</option>
+            <option value="seats-desc">Seats: Most First</option>
+          </select>
+          <label class="toggle-label">
+            <input type="checkbox" id="availableOnly" />
+            Available only
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <section class="fleet-grid" id="fleetGrid" aria-live="polite"></section>
+  </main>
+
+  <!-- Booking Modal -->
+  <div class="overlay" id="bookingOverlay" role="dialog" aria-modal="true" aria-labelledby="modalVehicleTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow" style="margin-bottom:4px;">Instant Reservation</span>
+          <h2 id="modalVehicleTitle">Book Vehicle</h2>
+        </div>
+        <button class="close-btn" id="closeBookingModal" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <form id="bookingForm">
+        <div class="form-grid">
+          <div class="field full">
+            <label for="renterName">Full Name</label>
+            <input class="input" id="renterName" type="text" placeholder="e.g. Paul Ian S. Docot" required />
+          </div>
+          <div class="field">
+            <label for="renterPhone">Mobile Number</label>
+            <input class="input" id="renterPhone" type="tel" placeholder="09XX XXX XXXX" required />
+          </div>
+          <div class="field">
+            <label for="pickupHub">Pickup Hub</label>
+            <select class="select" id="pickupHub">
+              <option>Nabua Central Hub</option>
+              <option>Iriga City Plaza</option>
+              <option>Naga Airport (WNP)</option>
+              <option>SM City Naga</option>
+              <option>Legazpi Airport (DRP)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="pickupDate">Pickup Date</label>
+            <input class="input" id="pickupDate" type="date" required />
+          </div>
+          <div class="field">
+            <label for="returnDate">Return Date</label>
+            <input class="input" id="returnDate" type="date" required />
+          </div>
+        </div>
+
+        <div class="addons">
+          <label class="addon-item">
+            <span><input type="checkbox" class="addon-check" value="150" data-name="GPS Navigation" /> GPS Navigation Unit</span>
+            <strong>+₱150/day</strong>
+          </label>
+          <label class="addon-item">
+            <span><input type="checkbox" class="addon-check" value="200" data-name="Child Safety Seat" /> Child Safety Seat</span>
+            <strong>+₱200/day</strong>
+          </label>
+          <label class="addon-item">
+            <span><input type="checkbox" class="addon-check" value="350" data-name="Full Coverage Insurance" checked /> Full Coverage Insurance</span>
+            <strong>+₱350/day</strong>
+          </label>
+        </div>
+
+        <div class="summary-box" id="costSummary"></div>
+
+        <button class="btn-primary" type="submit" style="width:100%; padding:13px;">Confirm Reservation</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- My Bookings Modal -->
+  <div class="overlay" id="bookingsListOverlay" role="dialog" aria-modal="true" aria-labelledby="bookingsModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="bookingsModalTitle">My Bookings</h2>
+        <button class="close-btn" id="closeBookingsList" type="button" aria-label="Close">✕</button>
+      </div>
+      <div id="bookingsContainer"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
